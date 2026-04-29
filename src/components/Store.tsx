@@ -1,0 +1,326 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { collection, query, onSnapshot, orderBy } from 'firebase/firestore';
+import { db } from '../lib/firebase';
+import { Product, CartItem } from '../types';
+import Header from './Header';
+import ProductCard from './ProductCard';
+import CartDrawer from './CartDrawer';
+import ProductDetailsModal from './ProductDetailsModal';
+import { ProductSkeleton } from './Skeleton';
+import { Filter, Zap, LayoutGrid, SlidersHorizontal, ChevronDown, Instagram } from 'lucide-react';
+import { Toaster, toast } from 'sonner';
+
+const CATEGORIES = ["Todos"];
+
+const LOGO_URL = "https://i.postimg.cc/fbbCXVfY/Whats-App-Image-2026-04-29-at-14-19-01.jpg";
+
+export default function Store() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState("Todos");
+  const [sortBy, setSortBy] = useState<'newest' | 'price-asc' | 'price-desc'>('newest');
+
+  // Load products
+  useEffect(() => {
+    setIsLoading(true);
+    const q = query(collection(db, 'products'), orderBy('createdAt', 'desc'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const pData = snapshot.docs
+        .map(doc => ({ id: doc.id, ...doc.data() } as Product))
+        .filter(p => p.status === 'active');
+      setProducts(pData);
+      setIsLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Filter & Sort logic
+  const filteredProducts = useMemo(() => {
+    let result = products.filter(p => 
+      (selectedCategory === "Todos" || p.category === selectedCategory) &&
+      (p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+       p.category.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
+
+    if (sortBy === 'price-asc') result.sort((a, b) => a.price - b.price);
+    if (sortBy === 'price-desc') result.sort((a, b) => b.price - a.price);
+    
+    return result;
+  }, [products, selectedCategory, searchTerm, sortBy]);
+
+  // Cart logic
+  const addToCart = (product: Product) => {
+    const existing = cart.find(item => item.id === product.id);
+    if (existing) {
+      setCart(cart.map(item => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item));
+    } else {
+      setCart([...cart, { ...product, quantity: 1 }]);
+    }
+    toast.success(`${product.name} adicionado ao carrinho`, {
+      style: {
+        background: '#111',
+        border: '1px solid rgba(168,85,247,0.2)',
+        color: '#fff',
+        fontFamily: 'Orbitron, sans-serif'
+      }
+    });
+  };
+
+  const removeFromCart = (id: string) => {
+    const item = cart.find(i => i.id === id);
+    setCart(cart.filter(item => item.id !== id));
+    if (item) {
+      toast.error(`${item.name} removido`, {
+        style: {
+          background: '#111',
+          border: '1px solid rgba(239,68,68,0.2)',
+          color: '#fff',
+          fontFamily: 'Orbitron, sans-serif'
+        }
+      });
+    }
+  };
+
+  const updateQuantity = (id: string, delta: number) => {
+    setCart(cart.map(item => {
+      if (item.id === id) {
+        const newQty = Math.max(1, item.quantity + delta);
+        return { ...item, quantity: newQty };
+      }
+      return item;
+    }));
+  };
+
+  const cartTotal = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+  const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+
+  return (
+    <div className="min-h-screen bg-[#0A0A0A] text-white">
+      <Toaster position="bottom-right" theme="dark" />
+      <Header 
+        cartCount={cartCount} 
+        onOpenCart={() => setIsCartOpen(true)} 
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+      />
+
+      <main className="pt-24 pb-20">
+        {/* Banner Section */}
+        <section className="container mx-auto px-6 py-12">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="relative h-[400px] rounded-[3rem] overflow-hidden group shadow-2xl"
+          >
+            <img 
+              src="https://images.unsplash.com/photo-1510133769068-090c29ed259a?auto=format&fit=crop&q=80&w=1200" 
+              className="absolute inset-0 w-full h-full object-cover brightness-[0.4] group-hover:scale-105 transition-transform duration-1000"
+              referrerPolicy="no-referrer"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0D0D0D] to-transparent" />
+            
+            <div className="relative h-full flex flex-col justify-center px-12 md:px-20 max-w-2xl">
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+              >
+                <span className="inline-block bg-purple-600/20 text-purple-400 font-orbitron text-[10px] tracking-[0.4em] uppercase px-4 py-2 rounded-full mb-6 border border-purple-500/20">
+                  New Arrival 2026
+                </span>
+                <h1 className="text-5xl md:text-7xl font-orbitron font-black leading-none mb-6">
+                  LIFE<br/>
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-purple-800">PODS</span>
+                </h1>
+                <p className="text-white/40 mb-10 font-medium text-lg leading-relaxed max-w-md">
+                  A nova geração de pods acaba de aterrissar. Potência, sabor e design industrial em uma única peça.
+                </p>
+                <div className="flex flex-wrap gap-4">
+                  <button 
+                    onClick={() => {
+                      const el = document.getElementById('produtos');
+                      el?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-4 rounded-2xl font-orbitron font-bold text-xs tracking-widest neon-glow-purple transition-all"
+                  >
+                    VER DETALHES
+                  </button>
+                  <a 
+                    href="https://www.instagram.com/life_p.o.d.s" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="border border-white/10 hover:bg-white hover:text-black text-white px-8 py-4 rounded-2xl font-orbitron font-bold text-xs tracking-widest transition-all flex items-center gap-2"
+                  >
+                    <Instagram size={18} />
+                    INSTAGRAM
+                  </a>
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Decorative Logo */}
+            <div className="absolute right-0 bottom-0 p-12 hidden lg:block opacity-40">
+              <motion.div
+                animate={{ 
+                  y: [0, -20, 0],
+                  rotate: [0, 5, 0],
+                  scale: [1, 1.05, 1]
+                }}
+                transition={{ 
+                  duration: 6, 
+                  repeat: Infinity, 
+                  ease: "easeInOut" 
+                }}
+              >
+                <img 
+                  src={LOGO_URL} 
+                  alt="Decorative Logo" 
+                  className="w-48 h-48 rounded-full object-cover border-4 border-purple-500/20 shadow-[0_0_50px_rgba(168,85,247,0.3)]"
+                  referrerPolicy="no-referrer"
+                />
+              </motion.div>
+            </div>
+          </motion.div>
+        </section>
+
+        {/* Store Controls */}
+        <section id="produtos" className="container mx-auto px-6 mb-12">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 border-y border-white/5 py-8">
+            {/* Filter Categories */}
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 mr-4 text-white/30 uppercase font-orbitron text-[9px] tracking-widest bg-white/5 px-4 py-2.5 rounded-xl border border-white/5">
+                <Filter size={12} />
+                Filtros:
+              </div>
+              <button
+                onClick={() => setSelectedCategory("Todos")}
+                className="px-6 py-2.5 rounded-xl font-orbitron text-[10px] font-bold tracking-widest uppercase transition-all bg-white text-black shadow-lg"
+              >
+                Todos
+              </button>
+            </div>
+
+            <div className="flex items-center gap-4 shrink-0">
+              <div className="relative group">
+                <select 
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as any)}
+                  className="bg-white/5 border border-white/10 rounded-xl px-6 py-2.5 font-orbitron text-[10px] font-bold tracking-widest uppercase appearance-none pr-10 hover:bg-white/10 transition-all focus:outline-none focus:border-purple-500/50"
+                >
+                  <option value="newest">Lançamentos</option>
+                  <option value="price-asc">Menor Preço</option>
+                  <option value="price-desc">Maior Preço</option>
+                </select>
+                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-3 h-3 text-white/30 pointer-events-none" />
+              </div>
+              <div className="h-8 w-[1px] bg-white/10" />
+              <button className="p-2.5 bg-white text-black rounded-xl">
+                <LayoutGrid size={18} />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Product Grid */}
+        <section className="container mx-auto px-6">
+          <div className="mb-12">
+            <div className="flex items-end gap-4 mb-2">
+              <h2 className="text-3xl font-orbitron font-black uppercase italic tracking-tighter">DISCOVERY BASE</h2>
+              <div className="flex-1 h-[2px] bg-gradient-to-r from-purple-600/50 to-transparent mb-2" />
+            </div>
+            <p className="text-white/20 font-orbitron font-bold text-[9px] tracking-[0.4em] uppercase">Resultados encontrados: {filteredProducts.length}</p>
+          </div>
+
+          {isLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
+              {[...Array(8)].map((_, i) => (
+                <ProductSkeleton key={i} />
+              ))}
+            </div>
+          ) : filteredProducts.length === 0 ? (
+            <div className="py-20 text-center text-white/10">
+              <p className="font-orbitron font-black text-4xl mb-4 italic uppercase">No Units Found</p>
+              <p className="text-sm font-medium tracking-widest uppercase">Tente ajustar seus filtros de busca.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
+              <AnimatePresence>
+                {filteredProducts.map((p) => (
+                  <ProductCard 
+                    key={p.id} 
+                    product={p} 
+                    onAddToCart={addToCart}
+                    onClick={setSelectedProduct}
+                  />
+                ))}
+              </AnimatePresence>
+            </div>
+          )}
+        </section>
+      </main>
+
+      {/* Cart Drawer */}
+      <CartDrawer 
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        items={cart}
+        onUpdateQuantity={updateQuantity}
+        onRemove={removeFromCart}
+        total={cartTotal}
+      />
+
+      {/* Product Details Modal */}
+      <ProductDetailsModal 
+        product={selectedProduct}
+        onClose={() => setSelectedProduct(null)}
+        onAddToCart={addToCart}
+      />
+
+      {/* Footer */}
+      <footer className="py-20 border-t border-white/5 bg-[#0D0D0D]">
+        <div className="container mx-auto px-6">
+          <div className="grid md:grid-cols-4 gap-12 mb-20">
+            <div className="md:col-span-2">
+              <div className="flex items-center gap-3 mb-8">
+                <Zap className="text-purple-500 fill-current w-6 h-6" />
+                <span className="text-2xl font-orbitron font-black tracking-widest text-white">LIFE PODS</span>
+              </div>
+              <p className="text-white/30 text-lg font-medium leading-relaxed max-w-sm mb-8">
+                A marca definitiva em tecnologia de vaporização premium. Sabor, potência e design cinético.
+              </p>
+            </div>
+            <div>
+              <h4 className="font-orbitron text-xs font-black tracking-[0.2em] mb-8 uppercase italic">Explorar</h4>
+              <ul className="space-y-4 text-white/40 text-sm font-medium uppercase tracking-widest">
+                <li><a href="#" className="hover:text-purple-400 transition-colors">Produtos</a></li>
+                <li><a href="#" className="hover:text-purple-400 transition-colors">Lançamentos</a></li>
+                <li><a href="#" className="hover:text-purple-400 transition-colors">Ofertas</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-orbitron text-xs font-black tracking-[0.2em] mb-8 uppercase italic">Ajuda</h4>
+              <ul className="space-y-4 text-white/40 text-sm font-medium uppercase tracking-widest">
+                <li><a href="#" className="hover:text-purple-400 transition-colors">Rastreio</a></li>
+                <li><a href="#" className="hover:text-purple-400 transition-colors">Suporte</a></li>
+                <li><a href="#" className="hover:text-purple-400 transition-colors">Termos</a></li>
+              </ul>
+            </div>
+          </div>
+          <div className="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-8">
+            <p className="text-white/20 font-orbitron text-[8px] tracking-[0.4em] uppercase">© 2026 LIFE PODS INC. DESIGNED FOR PERFORMANCE.</p>
+            <div className="flex gap-6 opacity-30">
+              <div className="w-10 h-6 bg-white/10 rounded-md" />
+              <div className="w-10 h-6 bg-white/10 rounded-md" />
+              <div className="w-10 h-6 bg-white/10 rounded-md" />
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
