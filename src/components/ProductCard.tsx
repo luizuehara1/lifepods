@@ -28,7 +28,7 @@ export default function ProductCard({ product, onAddToCart, onClick }: ProductCa
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
       whileHover={{ y: -12, transition: { type: "spring", stiffness: 300 } }}
-      className="group relative bg-[#111111]/40 backdrop-blur-sm border border-white/5 rounded-3xl overflow-hidden hover:border-purple-500/30 transition-all duration-500 shadow-2xl hover:shadow-purple-900/10"
+      className="group relative bg-[#111111]/40 md:backdrop-blur-sm border border-white/5 rounded-3xl overflow-hidden hover:border-purple-500/30 transition-all duration-500 shadow-2xl hover:shadow-purple-900/10"
     >
       <div 
         className="aspect-[4/5] overflow-hidden relative cursor-pointer"

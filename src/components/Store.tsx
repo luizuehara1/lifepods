@@ -113,8 +113,8 @@ export default function Store() {
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white relative overflow-hidden">
-      {/* Background Orbs */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+      {/* Background Orbs - Hidden on mobile for performance */}
+      <div className="hidden md:block fixed inset-0 pointer-events-none overflow-hidden z-0">
         <motion.div 
           animate={{ x: [0, 100, 0], y: [0, 50, 0] }}
           transition={{ duration: 20, repeat: Infinity, ease: "linear" }}

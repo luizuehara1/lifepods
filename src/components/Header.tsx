@@ -12,7 +12,7 @@ interface HeaderProps {
 
 export default function Header({ cartCount, onOpenCart, searchTerm, setSearchTerm }: HeaderProps) {
   return (
-    <header className="fixed top-0 left-0 w-full z-50 bg-[#0D0D0D]/40 backdrop-blur-3xl border-b border-white/5 py-3 md:py-4 transition-all duration-500">
+    <header className="fixed top-0 left-0 w-full z-50 bg-[#0D0D0D]/40 backdrop-blur-md md:backdrop-blur-3xl border-b border-white/5 py-3 md:py-4 transition-all duration-500">
       <div className="max-w-7xl mx-auto px-4 md:px-6 flex justify-between items-center gap-4 md:gap-8">
         <Link to="/" className="flex items-center gap-3 shrink-0 group">
           <div className="relative">
