@@ -41,11 +41,9 @@ export default function CartDrawer({ isOpen, onClose, items, onUpdateQuantity, o
       const whatsappNumber = import.meta.env.VITE_STORE_WHATSAPP || '5515996964037';
       const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
       
-      // Simula um pequeno delay para o UX do loading
-      setTimeout(() => {
-        window.open(url, '_blank');
-        setIsCheckoutLoading(false);
-      }, 1000);
+      // Abre imediatamente para evitar bloqueios de popup em mobile
+      window.location.href = url;
+      setIsCheckoutLoading(false);
 
     } catch (error) {
       console.error('Checkout error:', error);
@@ -155,10 +153,6 @@ export default function CartDrawer({ isOpen, onClose, items, onUpdateQuantity, o
                     <span>Subtotal</span>
                     <span>R$ {total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                   </div>
-                  <div className="flex justify-between items-center text-white/40 font-orbitron text-[10px] tracking-[0.2em] uppercase">
-                    <span>Taxa de Entrega</span>
-                    <span className="text-green-500">GRÁTIS</span>
-                  </div>
                   <div className="pt-4 border-t border-white/5 flex justify-between items-center">
                     <span className="text-white/60 font-orbitron text-xs tracking-widest uppercase">VALOR TOTAL</span>
                     <span className="text-3xl font-orbitron font-black text-white italic">R$ {total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
@@ -185,7 +179,7 @@ export default function CartDrawer({ isOpen, onClose, items, onUpdateQuantity, o
                   </button>
                   
                   <p className="text-[8px] text-center text-white/20 font-orbitron uppercase tracking-[0.2em] px-4">
-                    Ao clicar em finalizar, você será redirecionado para o nosso canal de atendimento oficial para concluir o pagamento e dados de entrega.
+                    Ao clicar em finalizar, você será redirecionado para o nosso canal de atendimento oficial para concluir o seu pedido e negociar a entrega.
                   </p>
                 </div>
               </div>
