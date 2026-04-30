@@ -19,11 +19,13 @@ export default function AdminLogin() {
       if (adminDoc.exists()) {
         navigate('/admin');
       } else {
+        console.warn(`Tentativa de acesso negada para: ${userEmail}`);
         await auth.signOut();
-        setError('Acesso Negado: Você não é um administrador autorizado.');
+        setError(`Acesso Negado: O e-mail ${userEmail} não está autorizado como administrador.`);
       }
-    } catch (err) {
-      setError('Erro ao verificar permissões.');
+    } catch (err: any) {
+      console.error("Login verification error:", err);
+      setError(`Erro ao verificar permissões: ${err.message || 'Erro de conexão'}`);
       await auth.signOut();
     }
   };

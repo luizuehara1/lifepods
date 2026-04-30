@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, ShoppingBag, Plus, Minus, Trash2, MessageCircle, QrCode, CreditCard } from 'lucide-react';
+import { X, ShoppingBag, Plus, Minus, Trash2, MessageCircle, Zap } from 'lucide-react';
 import { CartItem } from '../types';
 import { toast } from 'sonner';
 
@@ -8,39 +8,49 @@ interface CartDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   items: CartItem[];
-  onUpdateQuantity: (id: string, delta: number) => void;
-  onRemove: (id: string) => void;
+  onUpdateQuantity: (id: string, delta: number, flavor?: string) => void;
+  onRemove: (id: string, flavor?: string) => void;
   total: number;
 }
 
 export default function CartDrawer({ isOpen, onClose, items, onUpdateQuantity, onRemove, total }: CartDrawerProps) {
   
-  const handlePayment = (method: 'whatsapp' | 'mercadopago' | 'pix') => {
-    if (method === 'whatsapp') {
-      const message = `🚀 *NOVO PEDIDO - LIFE PODS*\n\n` +
-        items.map(item => `✅ *${item.quantity}x* ${item.name}\n   _Subtotal: R$ ${(item.price * item.quantity).toFixed(2)}_`).join('\n\n') +
-        `\n\n💰 *TOTAL: R$ ${total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}*\n\n💳 *Pagamento:* Combinar via WhatsApp\n📍 *Aguardando confirmação de endereço.*`;
-      const url = `https://wa.me/5511999999999?text=${encodeURIComponent(message)}`;
-      window.open(url, '_blank');
-      return;
-    }
+  const [isCheckoutLoading, setIsCheckoutLoading] = React.useState(false);
 
-    if (method === 'mercadopago' || method === 'pix') {
-      toast.info('Redirecionando para check-out seguro...', {
-         style: {
+  const handleCheckout = async () => {
+    try {
+      setIsCheckoutLoading(true);
+      
+      toast.info('Redirecionando para WhatsApp...', {
+        style: {
           background: '#111',
           border: '1px solid rgba(168,85,247,0.2)',
           color: '#fff',
           fontFamily: 'Orbitron, sans-serif'
-        }
+        },
+        icon: <MessageCircle size={18} className="text-green-500" />
       });
+
+      // Formatação da mensagem conforme solicitado
+      const itemsText = items.map(item => 
+        `• ${item.name}${item.selectedFlavor ? ` (${item.selectedFlavor})` : ''} - ${item.quantity}x R$ ${item.price.toFixed(2)}`
+      ).join('\n');
+
+      const message = `Pedido LIFE PODS:\n\n${itemsText}\n\nTotal: R$ ${total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n\nQuero finalizar o pedido.`;
       
-      // Simulação de integração com Mercado Pago via transparent checkout ou redirect
+      const whatsappNumber = import.meta.env.VITE_STORE_WHATSAPP || '5515996964037';
+      const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+      
+      // Simula um pequeno delay para o UX do loading
       setTimeout(() => {
-        toast.success('Ambiente de Desenvolvimento', {
-          description: 'A API do Mercado Pago seria chamada aqui para gerar o Checkout real via Pix ou Cartão.'
-        });
-      }, 2000);
+        window.open(url, '_blank');
+        setIsCheckoutLoading(false);
+      }, 1000);
+
+    } catch (error) {
+      console.error('Checkout error:', error);
+      toast.error('Erro ao redirecionar. Tente novamente.');
+      setIsCheckoutLoading(false);
     }
   };
 
@@ -89,7 +99,7 @@ export default function CartDrawer({ isOpen, onClose, items, onUpdateQuantity, o
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, scale: 0.9 }}
                       transition={{ delay: index * 0.05 }}
-                      key={item.id} 
+                      key={`${item.id}-${item.selectedFlavor}`} 
                       className="flex gap-5 group items-center"
                     >
                       <div className="w-24 h-24 rounded-2xl overflow-hidden border border-white/5 shrink-0 bg-white/5">
@@ -97,6 +107,12 @@ export default function CartDrawer({ isOpen, onClose, items, onUpdateQuantity, o
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="font-bold text-sm tracking-tight mb-1 truncate text-white">{item.name}</h4>
+                        {item.selectedFlavor && (
+                          <div className="flex items-center gap-1 mb-1 text-[9px] font-orbitron font-bold text-purple-400 uppercase tracking-widest">
+                            <Zap size={10} />
+                            {item.selectedFlavor}
+                          </div>
+                        )}
                         <p className="text-purple-500 font-bold text-sm font-orbitron">
                           <span className="text-[10px] opacity-60 mr-1">R$</span>
                           {item.price.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
@@ -105,21 +121,21 @@ export default function CartDrawer({ isOpen, onClose, items, onUpdateQuantity, o
                         <div className="flex items-center justify-between mt-3">
                           <div className="flex items-center bg-white/5 rounded-xl border border-white/10 overflow-hidden">
                             <button 
-                              onClick={() => onUpdateQuantity(item.id, -1)} 
+                              onClick={() => onUpdateQuantity(item.id, -1, item.selectedFlavor)} 
                               className="p-2 hover:bg-white/10 text-white/40 hover:text-purple-500 transition-all"
                             >
                               <Minus size={14} />
                             </button>
                             <span className="w-8 text-center text-xs font-bold font-orbitron">{item.quantity}</span>
                             <button 
-                              onClick={() => onUpdateQuantity(item.id, 1)} 
+                              onClick={() => onUpdateQuantity(item.id, 1, item.selectedFlavor)} 
                               className="p-2 hover:bg-white/10 text-white/40 hover:text-purple-500 transition-all"
                             >
                               <Plus size={14} />
                             </button>
                           </div>
                           <button 
-                            onClick={() => onRemove(item.id)}
+                            onClick={() => onRemove(item.id, item.selectedFlavor)}
                             className="p-2 text-white/20 hover:text-red-500 transition-colors"
                           >
                             <Trash2 size={16} />
@@ -151,19 +167,26 @@ export default function CartDrawer({ isOpen, onClose, items, onUpdateQuantity, o
                 
                 <div className="flex flex-col gap-3">
                   <button 
-                    onClick={() => handlePayment('mercadopago')}
-                    className="w-full bg-white text-black py-5 rounded-2xl font-orbitron font-bold tracking-[0.2em] text-[10px] transition-all flex items-center justify-center gap-3 hover:bg-purple-600 hover:text-white group italic"
+                    onClick={handleCheckout}
+                    disabled={isCheckoutLoading}
+                    className="w-full bg-green-600 hover:bg-green-700 text-white py-6 rounded-2xl font-orbitron font-black tracking-[0.3em] text-xs transition-all flex items-center justify-center gap-4 group shadow-[0_0_30px_rgba(34,197,94,0.2)] disabled:opacity-50 disabled:cursor-not-allowed uppercase italic scale-100 hover:scale-[1.02] active:scale-95"
                   >
-                    <CreditCard size={18} className="group-hover:rotate-12 transition-transform" />
-                    CARTÃO OU PIX (CHECKOUT SEGURO)
+                    {isCheckoutLoading ? (
+                      <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <span>AGUARDE...</span>
+                      </div>
+                    ) : (
+                      <>
+                        <MessageCircle size={22} className="group-hover:rotate-12 transition-transform" />
+                        FINALIZAR VIA WHATSAPP
+                      </>
+                    )}
                   </button>
-                  <button 
-                    onClick={() => handlePayment('whatsapp')}
-                    className="w-full border border-white/10 hover:border-purple-500/50 hover:bg-purple-600/10 text-white py-5 rounded-2xl font-orbitron font-bold tracking-[0.2em] text-[10px] transition-all flex items-center justify-center gap-3 italic"
-                  >
-                    <MessageCircle size={18} />
-                    FINALIZAR NO WHATSAPP
-                  </button>
+                  
+                  <p className="text-[8px] text-center text-white/20 font-orbitron uppercase tracking-[0.2em] px-4">
+                    Ao clicar em finalizar, você será redirecionado para o nosso canal de atendimento oficial para concluir o pagamento e dados de entrega.
+                  </p>
                 </div>
               </div>
             )}

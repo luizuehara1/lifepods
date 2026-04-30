@@ -13,15 +13,15 @@ interface HeaderProps {
 export default function Header({ cartCount, onOpenCart, searchTerm, setSearchTerm }: HeaderProps) {
   return (
     <header className="fixed top-0 left-0 w-full z-50 bg-[#0D0D0D]/80 backdrop-blur-xl border-b border-white/5 py-4">
-      <div className="max-w-7xl mx-auto px-6 flex justify-between items-center gap-8">
-        <Link to="/" className="flex items-center gap-3 shrink-0">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 flex justify-between items-center gap-4 md:gap-8">
+        <Link to="/" className="flex items-center gap-2 md:gap-3 shrink-0">
           <img 
             src="https://i.postimg.cc/fbbCXVfY/Whats-App-Image-2026-04-29-at-14-19-01.jpg" 
             alt="Life Pods Logo" 
-            className="w-10 h-10 rounded-full object-cover border border-purple-500/30 neon-glow-purple"
+            className="w-8 h-8 md:w-10 md:h-10 rounded-full object-cover border border-purple-500/30 neon-glow-purple"
             referrerPolicy="no-referrer"
           />
-          <span className="text-2xl font-orbitron font-black tracking-widest text-white">
+          <span className="text-lg md:text-2xl font-orbitron font-black tracking-widest text-white">
             LIFE<span className="text-purple-500">PODS</span>
           </span>
         </Link>
@@ -38,13 +38,13 @@ export default function Header({ cartCount, onOpenCart, searchTerm, setSearchTer
           />
         </div>
 
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-2 md:gap-6">
           <nav className="hidden lg:flex items-center gap-8 font-orbitron text-[10px] uppercase font-bold tracking-[0.2em] text-white/50">
             <Link to="/" className="hover:text-purple-400 transition-colors">Início</Link>
             <a href="#produtos" className="hover:text-purple-400 transition-colors">Produtos</a>
           </nav>
 
-          <div className="flex items-center gap-4 border-l border-white/10 pl-6">
+          <div className="flex items-center gap-2 md:gap-4 border-l border-white/10 pl-2 md:pl-6">
             <button 
               onClick={onOpenCart}
               className="relative p-2 text-white/70 hover:text-white transition-colors group"

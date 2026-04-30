@@ -20,4 +20,5 @@ export interface AdminUser {
 
 export interface CartItem extends Product {
   quantity: number;
+  selectedFlavor?: string;
 }

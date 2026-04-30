@@ -5,7 +5,7 @@ import { Product } from '../types';
 
 interface ProductCardProps {
   product: Product;
-  onAddToCart: (p: Product) => void;
+  onAddToCart: (p: Product, flavor?: string) => void;
   onClick: (p: Product) => void;
   key?: any;
 }
@@ -15,7 +15,9 @@ export default function ProductCard({ product, onAddToCart, onClick }: ProductCa
 
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
-    onAddToCart(product);
+    const flavors = product.flavor ? product.flavor.split(',').map(f => f.trim()).filter(Boolean) : [];
+    const defaultFlavor = flavors.length > 0 ? flavors[0] : undefined;
+    onAddToCart(product, defaultFlavor);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 2000);
   };
@@ -52,8 +54,8 @@ export default function ProductCard({ product, onAddToCart, onClick }: ProductCa
         </div>
       </div>
 
-      <div className="p-6 flex flex-col h-full bg-[#111111]">
-        <div className="flex items-center gap-1 mb-3 opacity-50">
+      <div className="p-4 md:p-6 flex flex-col h-full bg-[#111111]">
+        <div className="hidden md:flex items-center gap-1 mb-3 opacity-50">
           {[...Array(5)].map((_, i) => (
             <Star 
               key={i} 
@@ -62,18 +64,18 @@ export default function ProductCard({ product, onAddToCart, onClick }: ProductCa
           ))}
         </div>
         
-        <p className="text-purple-500 text-[10px] font-bold uppercase tracking-[0.2em] mb-1 font-orbitron">{product.category}</p>
+        <p className="text-purple-500 text-[8px] md:text-[10px] font-bold uppercase tracking-[0.2em] mb-1 font-orbitron">{product.category}</p>
         <h3 
-          className="text-lg font-bold text-white mb-4 group-hover:text-purple-400 transition-colors cursor-pointer line-clamp-1 font-orbitron"
+          className="text-sm md:text-lg font-bold text-white mb-2 md:mb-4 group-hover:text-purple-400 transition-colors cursor-pointer line-clamp-1 font-orbitron"
           onClick={() => onClick(product)}
         >
           {product.name}
         </h3>
 
-        <div className="flex items-center justify-between gap-4 mt-auto">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4 mt-auto">
           <div>
-            <p className="text-2xl font-orbitron font-black text-white">
-              <span className="text-sm font-normal text-white/30 mr-1">R$</span>
+            <p className="text-lg md:text-2xl font-orbitron font-black text-white">
+              <span className="text-[10px] md:text-sm font-normal text-white/30 mr-1">R$</span>
               {product.price.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
             </p>
           </div>
@@ -81,7 +83,7 @@ export default function ProductCard({ product, onAddToCart, onClick }: ProductCa
           <motion.button 
             onClick={handleAdd}
             whileTap={{ scale: 0.9 }}
-            className={`flex items-center gap-2 px-4 py-3 rounded-2xl transition-all duration-300 group/btn relative overflow-hidden ${
+            className={`flex items-center justify-center gap-2 w-full md:w-auto px-4 py-2.5 md:py-3 rounded-xl md:rounded-2xl transition-all duration-300 group/btn relative overflow-hidden ${
               isAdded ? 'bg-purple-600 text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]' : 'bg-white text-black hover:bg-purple-600 hover:text-white'
             }`}
           >
@@ -93,7 +95,7 @@ export default function ProductCard({ product, onAddToCart, onClick }: ProductCa
                   animate={{ scale: 1 }}
                   exit={{ scale: 0 }}
                 >
-                  <Check className="w-5 h-5 relative z-10" />
+                  <Check className="w-4 h-4 md:w-5 md:h-5 relative z-10" />
                 </motion.div>
               ) : (
                 <motion.div
@@ -102,11 +104,11 @@ export default function ProductCard({ product, onAddToCart, onClick }: ProductCa
                   animate={{ scale: 1 }}
                   exit={{ scale: 0 }}
                 >
-                  <ShoppingCart className="w-5 h-5 relative z-10" />
+                  <ShoppingCart className="w-4 h-4 md:w-5 md:h-5 relative z-10" />
                 </motion.div>
               )}
             </AnimatePresence>
-            <span className="text-[10px] font-orbitron font-bold tracking-tighter relative z-10 hidden sm:inline">
+            <span className="text-[9px] md:text-[10px] font-orbitron font-bold tracking-tighter relative z-10">
               {isAdded ? 'OK' : 'ADD'}
             </span>
           </motion.button>

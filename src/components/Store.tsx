@@ -11,8 +11,6 @@ import { ProductSkeleton } from './Skeleton';
 import { Filter, Zap, LayoutGrid, SlidersHorizontal, ChevronDown, Instagram } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
 
-const CATEGORIES = ["Todos"];
-
 const LOGO_URL = "https://i.postimg.cc/fbbCXVfY/Whats-App-Image-2026-04-29-at-14-19-01.jpg";
 
 export default function Store() {
@@ -35,9 +33,19 @@ export default function Store() {
         .filter(p => p.status === 'active');
       setProducts(pData);
       setIsLoading(false);
+    }, (error) => {
+      console.error("Firestore error:", error);
+      setIsLoading(false);
+      toast.error("Erro ao carregar produtos. Verifique sua conexão.");
     });
     return () => unsubscribe();
   }, []);
+
+  // Categorias dinâmicas
+  const categories = useMemo(() => {
+    const cats = Array.from(new Set(products.map(p => p.category)));
+    return ["Todos", ...cats.filter(c => c !== "Todos")];
+  }, [products]);
 
   // Filter & Sort logic
   const filteredProducts = useMemo(() => {
@@ -54,14 +62,18 @@ export default function Store() {
   }, [products, selectedCategory, searchTerm, sortBy]);
 
   // Cart logic
-  const addToCart = (product: Product) => {
-    const existing = cart.find(item => item.id === product.id);
+  const addToCart = (product: Product, flavor?: string) => {
+    const existing = cart.find(item => item.id === product.id && item.selectedFlavor === flavor);
     if (existing) {
-      setCart(cart.map(item => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item));
+      setCart(cart.map(item => 
+        (item.id === product.id && item.selectedFlavor === flavor) 
+          ? { ...item, quantity: item.quantity + 1 } 
+          : item
+      ));
     } else {
-      setCart([...cart, { ...product, quantity: 1 }]);
+      setCart([...cart, { ...product, quantity: 1, selectedFlavor: flavor }]);
     }
-    toast.success(`${product.name} adicionado ao carrinho`, {
+    toast.success(`${product.name}${flavor ? ` (${flavor})` : ''} adicionado ao carrinho`, {
       style: {
         background: '#111',
         border: '1px solid rgba(168,85,247,0.2)',
@@ -71,11 +83,11 @@ export default function Store() {
     });
   };
 
-  const removeFromCart = (id: string) => {
-    const item = cart.find(i => i.id === id);
-    setCart(cart.filter(item => item.id !== id));
+  const removeFromCart = (id: string, flavor?: string) => {
+    const item = cart.find(i => i.id === id && i.selectedFlavor === flavor);
+    setCart(cart.filter(item => !(item.id === id && item.selectedFlavor === flavor)));
     if (item) {
-      toast.error(`${item.name} removido`, {
+      toast.error(`${item.name}${flavor ? ` (${flavor})` : ''} removido`, {
         style: {
           background: '#111',
           border: '1px solid rgba(239,68,68,0.2)',
@@ -86,9 +98,9 @@ export default function Store() {
     }
   };
 
-  const updateQuantity = (id: string, delta: number) => {
+  const updateQuantity = (id: string, delta: number, flavor?: string) => {
     setCart(cart.map(item => {
-      if (item.id === id) {
+      if (item.id === id && item.selectedFlavor === flavor) {
         const newQty = Math.max(1, item.quantity + delta);
         return { ...item, quantity: newQty };
       }
@@ -109,44 +121,44 @@ export default function Store() {
         setSearchTerm={setSearchTerm}
       />
 
-      <main className="pt-24 pb-20">
+      <main className="pt-20 md:pt-24 pb-20">
         {/* Banner Section */}
-        <section className="container mx-auto px-6 py-12">
+        <section className="container mx-auto px-4 md:px-6 py-8 md:py-12">
           <motion.div 
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="relative h-[400px] rounded-[3rem] overflow-hidden group shadow-2xl"
+            className="relative h-[320px] md:h-[400px] rounded-[2rem] md:rounded-[3rem] overflow-hidden group shadow-2xl"
           >
             <img 
               src="https://images.unsplash.com/photo-1510133769068-090c29ed259a?auto=format&fit=crop&q=80&w=1200" 
               className="absolute inset-0 w-full h-full object-cover brightness-[0.4] group-hover:scale-105 transition-transform duration-1000"
               referrerPolicy="no-referrer"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0D0D0D] to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0D0D0D] via-[#0D0D0D]/40 to-transparent" />
             
-            <div className="relative h-full flex flex-col justify-center px-12 md:px-20 max-w-2xl">
+            <div className="relative h-full flex flex-col justify-center px-6 md:px-20 max-w-2xl">
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
               >
-                <span className="inline-block bg-purple-600/20 text-purple-400 font-orbitron text-[10px] tracking-[0.4em] uppercase px-4 py-2 rounded-full mb-6 border border-purple-500/20">
+                <span className="inline-block bg-purple-600/20 text-purple-400 font-orbitron text-[8px] md:text-[10px] tracking-[0.4em] uppercase px-3 md:px-4 py-1.5 md:py-2 rounded-full mb-4 md:mb-6 border border-purple-500/20">
                   New Arrival 2026
                 </span>
-                <h1 className="text-5xl md:text-7xl font-orbitron font-black leading-none mb-6">
+                <h1 className="text-4xl md:text-7xl font-orbitron font-black leading-none mb-4 md:mb-6">
                   LIFE<br/>
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-purple-800">PODS</span>
                 </h1>
-                <p className="text-white/40 mb-10 font-medium text-lg leading-relaxed max-w-md">
+                <p className="text-white/40 mb-6 md:mb-10 font-medium text-sm md:text-lg leading-relaxed max-w-xs md:max-w-md">
                   A nova geração de pods acaba de aterrissar. Potência, sabor e design industrial em uma única peça.
                 </p>
-                <div className="flex flex-wrap gap-4">
+                <div className="flex flex-wrap gap-3 md:gap-4">
                   <button 
                     onClick={() => {
                       const el = document.getElementById('produtos');
                       el?.scrollIntoView({ behavior: 'smooth' });
                     }}
-                    className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-4 rounded-2xl font-orbitron font-bold text-xs tracking-widest neon-glow-purple transition-all"
+                    className="bg-purple-600 hover:bg-purple-700 text-white px-6 md:px-8 py-3 md:py-4 rounded-xl md:rounded-2xl font-orbitron font-bold text-[10px] md:text-xs tracking-widest neon-glow-purple transition-all"
                   >
                     VER DETALHES
                   </button>
@@ -154,10 +166,10 @@ export default function Store() {
                     href="https://www.instagram.com/life_p.o.d.s" 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="border border-white/10 hover:bg-white hover:text-black text-white px-8 py-4 rounded-2xl font-orbitron font-bold text-xs tracking-widest transition-all flex items-center gap-2"
+                    className="border border-white/10 hover:bg-white hover:text-black text-white px-6 md:px-8 py-3 md:py-4 rounded-xl md:rounded-2xl font-orbitron font-bold text-[10px] md:text-xs tracking-widest transition-all flex items-center gap-2"
                   >
-                    <Instagram size={18} />
-                    INSTAGRAM
+                    <Instagram size={16} />
+                    INSTA
                   </a>
                 </div>
               </motion.div>
@@ -189,37 +201,42 @@ export default function Store() {
         </section>
 
         {/* Store Controls */}
-        <section id="produtos" className="container mx-auto px-6 mb-12">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 border-y border-white/5 py-8">
+        <section id="produtos" className="container mx-auto px-4 md:px-6 mb-8 md:mb-12">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 md:gap-8 border-y border-white/5 py-6 md:py-8">
             {/* Filter Categories */}
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 mr-4 text-white/30 uppercase font-orbitron text-[9px] tracking-widest bg-white/5 px-4 py-2.5 rounded-xl border border-white/5">
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center gap-2 text-white/30 uppercase font-orbitron text-[9px] tracking-widest px-2">
                 <Filter size={12} />
-                Filtros:
+                Filtrar por Categoria:
               </div>
-              <button
-                onClick={() => setSelectedCategory("Todos")}
-                className="px-6 py-2.5 rounded-xl font-orbitron text-[10px] font-bold tracking-widest uppercase transition-all bg-white text-black shadow-lg"
-              >
-                Todos
-              </button>
+              <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 mask-fade-right">
+                {categories.map(cat => (
+                  <button
+                    key={cat}
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`px-6 py-3 rounded-xl font-orbitron text-[10px] font-bold tracking-widest uppercase transition-all whitespace-nowrap ${selectedCategory === cat ? 'bg-white text-black shadow-lg shadow-white/10' : 'bg-white/5 text-white/40 hover:bg-white/10 hover:text-white'}`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="flex items-center gap-4 shrink-0">
-              <div className="relative group">
+            <div className="flex items-center justify-between gap-4 shrink-0 px-2 lg:px-0">
+              <div className="relative flex-1 lg:flex-none">
                 <select 
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as any)}
-                  className="bg-white/5 border border-white/10 rounded-xl px-6 py-2.5 font-orbitron text-[10px] font-bold tracking-widest uppercase appearance-none pr-10 hover:bg-white/10 transition-all focus:outline-none focus:border-purple-500/50"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-6 py-3 font-orbitron text-[10px] font-bold tracking-widest uppercase appearance-none pr-10 hover:bg-white/10 transition-all focus:outline-none focus:border-purple-500/50"
                 >
                   <option value="newest">Lançamentos</option>
                   <option value="price-asc">Menor Preço</option>
-                  <option value="price-desc">Maior Preço</option>
+                  <option value="price-desc">Maor Preço</option>
                 </select>
                 <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-3 h-3 text-white/30 pointer-events-none" />
               </div>
-              <div className="h-8 w-[1px] bg-white/10" />
-              <button className="p-2.5 bg-white text-black rounded-xl">
+              <div className="h-8 w-[1px] bg-white/10 hidden md:block" />
+              <button className="p-3 bg-white text-black rounded-xl hidden md:block">
                 <LayoutGrid size={18} />
               </button>
             </div>
@@ -227,17 +244,17 @@ export default function Store() {
         </section>
 
         {/* Product Grid */}
-        <section className="container mx-auto px-6">
-          <div className="mb-12">
-            <div className="flex items-end gap-4 mb-2">
-              <h2 className="text-3xl font-orbitron font-black uppercase italic tracking-tighter">DISCOVERY BASE</h2>
+        <section className="container mx-auto px-4 md:px-6">
+          <div className="mb-8 md:mb-12">
+            <div className="flex items-end gap-3 md:gap-4 mb-2">
+              <h2 className="text-2xl md:text-3xl font-orbitron font-black uppercase italic tracking-tighter">DISCOVERY BASE</h2>
               <div className="flex-1 h-[2px] bg-gradient-to-r from-purple-600/50 to-transparent mb-2" />
             </div>
-            <p className="text-white/20 font-orbitron font-bold text-[9px] tracking-[0.4em] uppercase">Resultados encontrados: {filteredProducts.length}</p>
+            <p className="text-white/20 font-orbitron font-bold text-[8px] md:text-[9px] tracking-[0.4em] uppercase">Resultados encontrados: {filteredProducts.length}</p>
           </div>
 
           {isLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-10">
               {[...Array(8)].map((_, i) => (
                 <ProductSkeleton key={i} />
               ))}
@@ -248,7 +265,7 @@ export default function Store() {
               <p className="text-sm font-medium tracking-widest uppercase">Tente ajustar seus filtros de busca.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-10">
               <AnimatePresence>
                 {filteredProducts.map((p) => (
                   <ProductCard 
