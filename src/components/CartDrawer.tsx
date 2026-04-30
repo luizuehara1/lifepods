@@ -70,7 +70,7 @@ export default function CartDrawer({ isOpen, onClose, items, onUpdateQuantity, o
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
             className="fixed top-0 right-0 h-full w-full max-w-md bg-[#0D0D0D] z-[101] shadow-2xl flex flex-col border-l border-white/5"
           >
-            <div className="p-8 border-b border-white/5 flex justify-between items-center bg-[#111]">
+            <div className="p-6 md:p-8 border-b border-white/5 flex justify-between items-center bg-[#111]">
               <div className="flex items-center gap-3">
                 <ShoppingBag className="text-purple-500" size={20} />
                 <h2 className="text-xl font-orbitron font-black tracking-widest text-white uppercase italic">Sua Sacola</h2>
@@ -80,7 +80,7 @@ export default function CartDrawer({ isOpen, onClose, items, onUpdateQuantity, o
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar">
+            <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-4 md:space-y-6 custom-scrollbar">
               {items.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-white/20 space-y-4">
                   <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center">
@@ -98,9 +98,9 @@ export default function CartDrawer({ isOpen, onClose, items, onUpdateQuantity, o
                       exit={{ opacity: 0, scale: 0.9 }}
                       transition={{ delay: index * 0.05 }}
                       key={`${item.id}-${item.selectedFlavor}`} 
-                      className="flex gap-5 group items-center"
+                      className="flex gap-3 md:gap-5 group items-center"
                     >
-                      <div className="w-24 h-24 rounded-2xl overflow-hidden border border-white/5 shrink-0 bg-white/5">
+                      <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden border border-white/5 shrink-0 bg-white/5">
                         <img src={item.imageUrl} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" referrerPolicy="no-referrer" />
                       </div>
                       <div className="flex-1 min-w-0">
@@ -147,15 +147,15 @@ export default function CartDrawer({ isOpen, onClose, items, onUpdateQuantity, o
             </div>
 
             {items.length > 0 && (
-              <div className="p-8 border-t border-white/5 bg-[#111]">
-                <div className="space-y-4 mb-8">
+              <div className="p-6 md:p-8 border-t border-white/5 bg-[#111]">
+                <div className="space-y-3 md:space-y-4 mb-6 md:mb-8">
                   <div className="flex justify-between items-center text-white/40 font-orbitron text-[10px] tracking-[0.2em] uppercase">
                     <span>Subtotal</span>
                     <span>R$ {total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                   </div>
-                  <div className="pt-4 border-t border-white/5 flex justify-between items-center">
+                  <div className="pt-3 md:pt-4 border-t border-white/5 flex justify-between items-center">
                     <span className="text-white/60 font-orbitron text-xs tracking-widest uppercase">VALOR TOTAL</span>
-                    <span className="text-3xl font-orbitron font-black text-white italic">R$ {total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                    <span className="text-2xl md:text-3xl font-orbitron font-black text-white italic">R$ {total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                   </div>
                 </div>
                 
@@ -163,7 +163,7 @@ export default function CartDrawer({ isOpen, onClose, items, onUpdateQuantity, o
                   <button 
                     onClick={handleCheckout}
                     disabled={isCheckoutLoading}
-                    className="w-full bg-green-600 hover:bg-green-700 text-white py-6 rounded-2xl font-orbitron font-black tracking-[0.3em] text-xs transition-all flex items-center justify-center gap-4 group shadow-[0_0_30px_rgba(34,197,94,0.2)] disabled:opacity-50 disabled:cursor-not-allowed uppercase italic scale-100 hover:scale-[1.02] active:scale-95"
+                    className="w-full bg-green-600 hover:bg-green-700 text-white py-4 md:py-6 rounded-2xl font-orbitron font-black tracking-[0.3em] text-xs transition-all flex items-center justify-center gap-4 group shadow-[0_0_30px_rgba(34,197,94,0.2)] disabled:opacity-50 disabled:cursor-not-allowed uppercase italic scale-100 hover:scale-[1.02] active:scale-95"
                   >
                     {isCheckoutLoading ? (
                       <div className="flex items-center gap-2">
