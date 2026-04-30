@@ -12,17 +12,20 @@ interface HeaderProps {
 
 export default function Header({ cartCount, onOpenCart, searchTerm, setSearchTerm }: HeaderProps) {
   return (
-    <header className="fixed top-0 left-0 w-full z-50 bg-[#0D0D0D]/80 backdrop-blur-xl border-b border-white/5 py-4">
+    <header className="fixed top-0 left-0 w-full z-50 bg-[#0D0D0D]/40 backdrop-blur-3xl border-b border-white/5 py-3 md:py-4 transition-all duration-500">
       <div className="max-w-7xl mx-auto px-4 md:px-6 flex justify-between items-center gap-4 md:gap-8">
-        <Link to="/" className="flex items-center gap-2 md:gap-3 shrink-0">
-          <img 
-            src="https://i.postimg.cc/fbbCXVfY/Whats-App-Image-2026-04-29-at-14-19-01.jpg" 
-            alt="Life Pods Logo" 
-            className="w-8 h-8 md:w-10 md:h-10 rounded-full object-cover border border-purple-500/30 neon-glow-purple"
-            referrerPolicy="no-referrer"
-          />
-          <span className="text-lg md:text-2xl font-orbitron font-black tracking-widest text-white">
-            LIFE<span className="text-purple-500">PODS</span>
+        <Link to="/" className="flex items-center gap-3 shrink-0 group">
+          <div className="relative">
+            <div className="absolute inset-0 bg-purple-500/20 blur-md rounded-full group-hover:bg-purple-500/40 transition-colors" />
+            <img 
+              src="https://i.postimg.cc/fbbCXVfY/Whats-App-Image-2026-04-29-at-14-19-01.jpg" 
+              alt="Life Pods Logo" 
+              className="w-10 h-10 md:w-12 md:h-12 rounded-full object-cover border border-purple-500/30 relative z-10 transition-transform group-hover:rotate-12"
+              referrerPolicy="no-referrer"
+            />
+          </div>
+          <span className="hidden xs:block text-xl md:text-2xl font-orbitron font-black tracking-widest text-white group-hover:text-purple-400 transition-colors">
+            LIFE<span className="text-purple-500 group-hover:text-white transition-colors">PODS</span>
           </span>
         </Link>
 

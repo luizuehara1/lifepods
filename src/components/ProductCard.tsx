@@ -26,19 +26,20 @@ export default function ProductCard({ product, onAddToCart, onClick }: ProductCa
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      whileHover={{ y: -8, transition: { duration: 0.3 } }}
-      className="group relative bg-[#111111] border border-white/5 rounded-3xl overflow-hidden hover:border-purple-500/40 transition-all duration-300 shadow-xl hover:shadow-purple-900/20"
+      viewport={{ once: true, margin: "-50px" }}
+      whileHover={{ y: -12, transition: { type: "spring", stiffness: 300 } }}
+      className="group relative bg-[#111111]/40 backdrop-blur-sm border border-white/5 rounded-3xl overflow-hidden hover:border-purple-500/30 transition-all duration-500 shadow-2xl hover:shadow-purple-900/10"
     >
       <div 
         className="aspect-[4/5] overflow-hidden relative cursor-pointer"
         onClick={() => onClick(product)}
       >
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
         <motion.img 
           src={product.imageUrl} 
           alt={product.name}
-          className="w-full h-full object-cover transition-transform duration-700"
-          whileHover={{ scale: 1.1 }}
+          className="w-full h-full object-cover transition-transform duration-1000 ease-out"
+          whileHover={{ scale: 1.15 }}
           referrerPolicy="no-referrer"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] via-transparent to-transparent opacity-60 transition-opacity" />

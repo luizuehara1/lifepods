@@ -112,7 +112,21 @@ export default function Store() {
   const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white">
+    <div className="min-h-screen bg-[#0A0A0A] text-white relative overflow-hidden">
+      {/* Background Orbs */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <motion.div 
+          animate={{ x: [0, 100, 0], y: [0, 50, 0] }}
+          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+          className="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] bg-purple-900/10 blur-[120px] rounded-full"
+        />
+        <motion.div 
+          animate={{ x: [0, -100, 0], y: [0, -50, 0] }}
+          transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+          className="absolute -bottom-[10%] -right-[10%] w-[50%] h-[50%] bg-purple-800/5 blur-[120px] rounded-full"
+        />
+      </div>
+
       <Toaster position="bottom-right" theme="dark" />
       <Header 
         cartCount={cartCount} 
@@ -149,9 +163,28 @@ export default function Store() {
                   LIFE<br/>
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-purple-800">PODS</span>
                 </h1>
-                <p className="text-white/40 mb-6 md:mb-10 font-medium text-sm md:text-lg leading-relaxed max-w-xs md:max-w-md">
+                <p className="hidden md:block text-white/40 mb-6 md:mb-10 font-medium text-sm md:text-lg leading-relaxed max-w-xs md:max-w-md">
                   A nova geração de pods acaba de aterrissar. Potência, sabor e design industrial em uma única peça.
                 </p>
+                {/* Mobile Exclusive Logo/Design Element */}
+                <div className="md:hidden mb-10 flex items-center gap-4">
+                  <motion.div
+                    animate={{ rotate: [0, 10, 0] }}
+                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                    className="relative"
+                  >
+                    <div className="absolute inset-0 bg-purple-500/20 blur-xl rounded-full scale-150" />
+                    <img 
+                      src={LOGO_URL} 
+                      className="w-16 h-16 rounded-full border-2 border-purple-500/40 object-cover shadow-2xl relative z-10"
+                      referrerPolicy="no-referrer"
+                    />
+                  </motion.div>
+                  <div className="flex flex-col">
+                    <span className="font-orbitron font-black text-xs tracking-[0.3em] text-white">LIFE</span>
+                    <span className="font-orbitron text-[8px] tracking-[0.1em] text-purple-400 uppercase">PODS</span>
+                  </div>
+                </div>
                 <div className="flex flex-wrap gap-3 md:gap-4">
                   <button 
                     onClick={() => {
@@ -210,14 +243,17 @@ export default function Store() {
                 Filtrar por Categoria:
               </div>
               <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 mask-fade-right">
-                {categories.map(cat => (
-                  <button
+                {categories.map((cat, idx) => (
+                  <motion.button
                     key={cat}
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: idx * 0.05 }}
                     onClick={() => setSelectedCategory(cat)}
-                    className={`px-6 py-3 rounded-xl font-orbitron text-[10px] font-bold tracking-widest uppercase transition-all whitespace-nowrap ${selectedCategory === cat ? 'bg-white text-black shadow-lg shadow-white/10' : 'bg-white/5 text-white/40 hover:bg-white/10 hover:text-white'}`}
+                    className={`px-6 py-3 rounded-xl font-orbitron text-[10px] font-bold tracking-widest uppercase transition-all whitespace-nowrap active:scale-95 ${selectedCategory === cat ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/20' : 'bg-white/5 text-white/40 hover:bg-white/10 hover:text-white'}`}
                   >
                     {cat}
-                  </button>
+                  </motion.button>
                 ))}
               </div>
             </div>
