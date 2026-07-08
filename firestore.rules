@@ -14,7 +14,11 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/administradores/$(request.auth.token.email));
+      return isSignedIn() && (
+        request.auth.token.email == 'marthielonascimento@gmail.com' ||
+        request.auth.token.email == 'luiz.uehara1@gmail.com' ||
+        exists(/databases/$(database)/documents/administradores/$(request.auth.token.email))
+      );
     }
 
     function incoming() {

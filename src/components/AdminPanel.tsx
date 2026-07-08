@@ -68,8 +68,15 @@ export default function AdminPanel() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user && user.email) {
-        const adminDoc = await getDoc(doc(db, 'administradores', user.email));
-        if (adminDoc.exists()) {
+        const normalizedEmail = user.email.trim().toLowerCase();
+        const adminDoc = await getDoc(doc(db, 'administradores', normalizedEmail));
+        
+        const isHardcodedAdmin = [
+          'marthielonascimento@gmail.com',
+          'luiz.uehara1@gmail.com'
+        ].includes(normalizedEmail);
+
+        if (adminDoc.exists() || isHardcodedAdmin) {
           setUser(user);
           setIsAdmin(true);
         } else {

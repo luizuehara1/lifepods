@@ -15,8 +15,29 @@ export default function AdminLogin() {
 
   const checkAdminStatus = async (userEmail: string) => {
     try {
-      const adminDoc = await getDoc(doc(db, 'administradores', userEmail));
+      const normalizedEmail = userEmail.trim().toLowerCase();
+      const adminDocRef = doc(db, 'administradores', normalizedEmail);
+      const adminDoc = await getDoc(adminDocRef);
+      
+      const isHardcodedAdmin = [
+        'marthielonascimento@gmail.com',
+        'luiz.uehara1@gmail.com'
+      ].includes(normalizedEmail);
+
       if (adminDoc.exists()) {
+        navigate('/admin');
+      } else if (isHardcodedAdmin) {
+        // Automatically provision their document in Firestore if it doesn't exist
+        try {
+          const { setDoc } = await import('firebase/firestore');
+          await setDoc(adminDocRef, {
+            email: normalizedEmail,
+            role: 'Gerente Sênior',
+            createdAt: new Date().toISOString()
+          });
+        } catch (provisionErr) {
+          console.error("Error auto-provisioning admin doc (rules might not be updated yet):", provisionErr);
+        }
         navigate('/admin');
       } else {
         console.warn(`Tentativa de acesso negada para: ${userEmail}`);
